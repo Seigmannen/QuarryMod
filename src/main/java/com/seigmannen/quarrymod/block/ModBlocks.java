@@ -11,7 +11,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
@@ -31,7 +31,7 @@ public final class ModBlocks {
 			BlockBehaviour.Properties.of()
 					.mapColor(MapColor.METAL)
 					.strength(5.0F, 6.0F)
-					.sound(SoundType.METAL)
+					.sound(BlockSoundSets.METAL) // 26.4: SoundType er erstattet av BlockSoundSets (samme metall-lyd)
 	);
 
 	/**

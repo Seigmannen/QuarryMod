@@ -7,9 +7,10 @@ import com.seigmannen.quarrymod.menu.QuarryMenu;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -111,9 +112,10 @@ public class QuarryScreen extends AbstractContainerScreen<QuarryMenu> {
 
 	// Bakgrunnsteksturen: 176x248 øverst til venstre i en 256x256-fil.
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-		super.extractBackground(graphics, mouseX, mouseY, partialTick);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos, this.topPos, 0.0F, 0.0F,
+	// 26.4: mus og partialTick ligger nå i graphics, og blit tar en GuiPipeline.
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.leftPos, this.topPos, 0.0F, 0.0F,
 				this.imageWidth, this.imageHeight, TEXTURE_SIZE, TEXTURE_SIZE);
 
 		// Falmede ikoner i tomme slots. Tegnes i bakgrunnen, så ekte items og hover-markering havner over.
@@ -154,21 +156,27 @@ public class QuarryScreen extends AbstractContainerScreen<QuarryMenu> {
 	}
 
 	// Tooltip over tomme upgrade-slots ("Speed Upgrade" / "Area Upgrade") og fyll-slotten, bare når man ikke holder noe.
+	// 26.4: extractTooltip og hoveredSlot finnes ikke lenger. Slotsene er nå SlotWidgets (vanilla-tooltip bare for
+	// slots med item), så vi legger vår egen tooltip etter resten av skjermen, som før.
 	@Override
-	protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-		super.extractTooltip(graphics, mouseX, mouseY);
-		if (this.hoveredSlot == null || this.hoveredSlot.hasItem() || !this.menu.getCarried().isEmpty()) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
+		SlotWidget hoveredWidget = this.getHoveredSlot();
+		Slot hoveredSlot = hoveredWidget == null ? null : hoveredWidget.slot();
+		if (hoveredSlot == null || hoveredSlot.hasItem() || !this.menu.getCarried().isEmpty()) {
 			return;
 		}
-		if (this.hoveredSlot.index == QuarryMenu.FILLER_SLOT) {
+		if (hoveredSlot.index == QuarryMenu.FILLER_SLOT) {
 			// "Filler: 1234 / 4608" og en grå forklaring under.
 			graphics.setComponentTooltipForNextFrame(this.font, List.of(
 					Component.translatable("gui.quarrymod.slot.filler", this.menu.getFillerCount(), QuarryBlockEntity.FILLER_CAPACITY),
 					Component.translatable("gui.quarrymod.slot.filler_description").withStyle(ChatFormatting.GRAY)
 			), mouseX, mouseY);
-		} else if (this.hoveredSlot.index == QuarryMenu.SPEED_UPGRADE_SLOT) {
+		} else if (hoveredSlot.index == QuarryMenu.SPEED_UPGRADE_SLOT) {
 			graphics.setTooltipForNextFrame(this.font, Component.translatable("gui.quarrymod.slot.speed_upgrade"), mouseX, mouseY);
-		} else if (this.hoveredSlot.index == QuarryMenu.AREA_UPGRADE_SLOT) {
+		} else if (hoveredSlot.index == QuarryMenu.AREA_UPGRADE_SLOT) {
 			graphics.setTooltipForNextFrame(this.font, Component.translatable("gui.quarrymod.slot.area_upgrade"), mouseX, mouseY);
 		}
 	}
@@ -190,7 +198,7 @@ public class QuarryScreen extends AbstractContainerScreen<QuarryMenu> {
 
 	// Tekst relativt til GUI-ens hjørne. Vi tegner ikke "Inventory"-tittelen.
 	@Override
-	protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+	protected void extractLabels(GuiGraphicsExtractor graphics) { // 26.4: uten mus-parametre
 		graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, LABEL_COLOR, false);
 		drawStatus(graphics);
 		// Advarsel sentrert under filterknappen (knappen slutter på y = 120, upgrade-slotsene starter på y = 136).

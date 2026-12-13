@@ -237,10 +237,13 @@ public class QuarryMenu extends AbstractContainerMenu {
 
 	// --- Slot-typer ---
 
+	// 26.4: Slot krever en Section. Den sier bare hva slotten er (som i vanilla-ovnen: FUEL, RESULT osv.)
+	// og endrer ikke hvordan slottene oppfører seg.
+
 	/** Bare pickaxes, maks 1. */
 	private static class PickaxeSlot extends Slot {
 		PickaxeSlot(Container container, int index, int x, int y) {
-			super(container, index, x, y);
+			super(container, index, x, y, Section.INPUT);
 		}
 
 		@Override
@@ -257,7 +260,7 @@ public class QuarryMenu extends AbstractContainerMenu {
 	/** Bare items som kan brennes i en ovn. */
 	private static class FuelSlot extends Slot {
 		FuelSlot(Container container, int index, int x, int y) {
-			super(container, index, x, y);
+			super(container, index, x, y, Section.FUEL);
 		}
 
 		@Override
@@ -269,7 +272,7 @@ public class QuarryMenu extends AbstractContainerMenu {
 	/** Speed- eller area-oppgradering: godtar bare sin egen type, maks 1. */
 	private static class UpgradeSlot extends Slot {
 		UpgradeSlot(Container container, int index, int x, int y) {
-			super(container, index, x, y);
+			super(container, index, x, y, Section.INPUT);
 		}
 
 		@Override
@@ -288,7 +291,7 @@ public class QuarryMenu extends AbstractContainerMenu {
 	/** Lageret: spilleren kan bare ta ut. */
 	private static class OutputSlot extends Slot {
 		OutputSlot(Container container, int index, int x, int y) {
-			super(container, index, x, y);
+			super(container, index, x, y, Section.RESULT);
 		}
 
 		@Override
@@ -300,7 +303,7 @@ public class QuarryMenu extends AbstractContainerMenu {
 	/** Fyll-slotten: bare fyllblokker. */
 	private static class FillerSlot extends Slot {
 		FillerSlot(Container container, int index, int x, int y) {
-			super(container, index, x, y);
+			super(container, index, x, y, Section.INPUT);
 		}
 
 		@Override
@@ -312,7 +315,7 @@ public class QuarryMenu extends AbstractContainerMenu {
 	/** Ghost-slot i filteret. Styres bare av clicked() over; vanlig plukking/plassering er av. */
 	private static class FilterSlot extends Slot {
 		FilterSlot(Container container, int index, int x, int y) {
-			super(container, index, x, y);
+			super(container, index, x, y, Section.CONTAINER);
 		}
 
 		@Override
